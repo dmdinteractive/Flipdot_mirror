@@ -1,0 +1,281 @@
+/* ============================================================
+   FLIPDOT MIRROR — same look as the FlipDot Console (V8):
+   warm white · near-black · Instrument Serif wordmark · DM Mono data.
+   Rules below the first block are copied from the console's style.css
+   so the two programs feel like one family.
+   ============================================================ */
+
+:root {
+  --bg:       #f5f4f0;
+  --surface:  #edecea;
+  --surface2: #e5e3df;
+  --border:   #c8c6c0;
+  --text:     #0a0a0a;
+  --mid:      #555550;
+  --dim:      #888880;
+  --off:      #bbbbba;
+
+  --canvas-bg: #0a0a0a;
+  --dot-on:    #f0eee8;
+  --dot-off:   #161614;
+
+  --f-serif: 'Instrument Serif', Georgia, serif;
+  --f-mono:  'DM Mono', 'Courier New', monospace;
+  --f-ui:    'Space Grotesk', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--f-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); }
+
+/* ── HEADER ──────────────────────────────────────────────── */
+.header {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  border-bottom: 2px solid var(--text);
+  padding: 0 1.5rem;
+  gap: 1.5rem;
+  flex-shrink: 0;
+}
+
+.wordmark {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 1.6rem;
+  color: var(--text);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.conn-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--f-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--dim);
+}
+.conn-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--dim);
+  flex-shrink: 0;
+}
+.conn-dot.on { background: var(--text); border-color: var(--text); }
+.conn-indicator.ok { color: var(--text); }
+
+.header-clock {
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  color: var(--dim);
+  letter-spacing: 0.1em;
+}
+
+.hdr-btn {
+  font-family: var(--f-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  padding: 0.35rem 0.9rem;
+  background: transparent;
+  border: 1px solid var(--text);
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.1s;
+}
+.hdr-btn:hover { background: var(--text); color: var(--bg); }
+
+.canvas-wrap {
+  border: 1px solid var(--text);
+  background: var(--canvas-bg);
+  padding: 4px;
+}
+
+.fl { font-family: var(--f-mono); font-size: 0.52rem; letter-spacing: 0.15em; color: var(--dim); display: block; margin-bottom: 3px; }
+
+.port-row { display: flex; gap: 2px; }
+
+.fi {
+  width: 100%;
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.35rem 0.5rem;
+  outline: none;
+}
+.fi:focus { border-color: var(--text); }
+
+select.fi { cursor: pointer; }
+
+.icon-btn {
+  width: 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--mid);
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.1s;
+  flex-shrink: 0;
+}
+.icon-btn:hover { background: var(--text); color: var(--bg); }
+
+.sh {
+  font-family: var(--f-mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  color: var(--dim);
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.75rem;
+}
+
+.ff textarea.fi { resize: vertical; }
+
+/* Buttons */
+.btn {
+  font-family: var(--f-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  padding: 0.5rem 1.1rem;
+  cursor: pointer;
+  transition: all 0.1s;
+  border: none;
+}
+.btn-solid {
+  background: var(--text);
+  color: var(--bg);
+}
+.btn-solid:hover { opacity: 0.85; }
+.btn-outline {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--mid);
+}
+.btn-outline:hover { border-color: var(--text); color: var(--text); background: var(--surface); }
+.btn-sm { padding: 0.3rem 0.7rem; font-size: 0.58rem; }
+.btn-danger:hover { border-color: #cc2222; color: #cc2222; }
+
+.btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 0.75rem; }
+
+input[type=range] {
+  flex: 1;
+  -webkit-appearance: none;
+  height: 1px;
+  background: var(--border);
+  cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 11px; height: 11px;
+  background: var(--text);
+  cursor: pointer;
+}
+.range-val {
+  font-family: var(--f-mono);
+  font-size: 0.65rem;
+  color: var(--text);
+  min-width: 2.5rem;
+  text-align: right;
+}
+
+
+#toasts {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.toast {
+  font-family: var(--f-mono);
+  font-size: 0.65rem;
+  padding: 0.5rem 0.9rem;
+  background: var(--text);
+  color: var(--bg);
+  max-width: 280px;
+  animation: tin 0.15s ease;
+}
+.toast.err { background: #cc2222; }
+.toast.ok  { background: #1a5c1a; }
+
+.sh-note { font-family: var(--f-ui); font-weight: 400; font-size: 0.68rem;
+           color: var(--dim); text-transform: none; letter-spacing: 0; margin-left: 0.5rem; }
+.sh-sm { font-family: var(--f-mono); font-size: 0.6rem; letter-spacing: 0.08em;
+         color: var(--dim); text-transform: uppercase; margin: 0.75rem 0 0.4rem; }
+.ed-note { font-family: var(--f-mono); font-size: 0.65rem; color: var(--dim); }
+.fl.inline { display: inline-block; margin: 0 0 0 0.75rem; align-self: center; }
+.fi.tiny { max-width: 72px; }
+
+.rv { float: right; color: var(--text); font-weight: 500; }
+
+.src-ok      { color: #4a7a3c; }
+.src-err     { color: #c0522f; }
+
+.cam-layout { display: grid; grid-template-columns: minmax(300px, 600px) minmax(260px, 360px);
+              gap: 1.5rem; align-items: start; }
+@media (max-width: 900px) { .cam-layout { grid-template-columns: 1fr; } }
+.cam-view { margin-bottom: 0.9rem; }
+.cam-img-wrap { position: relative; background: var(--canvas-bg); aspect-ratio: 4 / 3;
+                display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.cam-img-wrap img { max-width: 100%; max-height: 100%; display: block; visibility: hidden; }
+.cam-img-msg { position: absolute; inset: 0; display: flex; align-items: center;
+               justify-content: center; color: var(--dim); font-family: var(--f-mono);
+               font-size: 0.7rem; letter-spacing: 0.1em; }
+.cam-view .canvas-wrap { padding: 4px; }
+.cam-view .canvas-wrap canvas { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+.cam-presence { display: flex; align-items: center; gap: 8px; margin-top: 6px;
+                font-family: var(--f-mono); font-size: 0.6rem; color: var(--dim); }
+.cam-meter { position: relative; flex: 1; height: 6px; background: var(--surface2); }
+.cam-meter-fill { height: 100%; width: 0; background: var(--dim); transition: width 0.15s; }
+.cam-meter-fill.on { background: var(--text); }
+.cam-meter-mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #c0522f; }
+#cam-presence-val { min-width: 3.5em; text-align: right; }
+.cam-status { font-family: var(--f-mono); font-size: 0.65rem; color: var(--mid);
+              margin: 0.25rem 0 0.25rem; min-height: 1.2em; }
+.cam-settings .sh-sm { margin-top: 1rem; }
+.cam-settings .sh-sm:first-child { margin-top: 0; }
+.cam-fields .ff { margin-bottom: 0.6rem; }
+.cam-fields input[type=range] { width: 100%; }
+
+/* ── Mirror-only ─────────────────────────────────────────── */
+.wordmark em { font-style: normal; font-family: var(--f-mono); font-size: 0.75rem;
+               letter-spacing: 0.2em; margin-left: 0.6rem; color: var(--mid); vertical-align: middle; }
+.page { padding: 1.25rem 1.5rem 3rem; }
+.ff { margin-bottom: 0.6rem; }
+.run-state { font-family: var(--f-mono); font-size: 0.7rem; letter-spacing: 0.1em;
+             padding: 0.3rem 0.6rem; border: 1px solid var(--border); color: var(--mid); }
+.run-state.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+.panel-err { font-family: var(--f-mono); font-size: 0.65rem; color: #c0522f; margin-top: 0.4rem; }
+.cam-dev-info { font-family: var(--f-mono); font-size: 0.62rem; color: var(--mid); margin-bottom: 0.4rem; }
+.cam-dev-info > div { display: flex; justify-content: space-between; gap: 1rem; }
+.cam-help { margin-top: 2px; font-size: 0.6rem; }
+.statusbar { position: fixed; bottom: 0; left: 0; right: 0; height: 20px; display: flex;
+             align-items: center; gap: 0.75rem; padding: 0 1rem; background: var(--text);
+             color: var(--bg); font-family: var(--f-mono); font-size: 0.55rem; letter-spacing: 0.1em; }
+.statusbar .sb-right { margin-left: auto; }
+@keyframes tin { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>FlipDot Mirror</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<header class="header">
+  <span class="wordmark">FlipDot<em>MIRROR</em></span>
+  <div class="header-meta">
+    <div class="conn-indicator" id="conn-indicator">
+      <div class="conn-dot" id="conn-dot"></div>
+      <span id="conn-label">PANEL OFFLINE</span>
+    </div>
+    <span class="header-clock" id="hdr-clock">00:00:00</span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="cam-layout">
+
+    <!-- LEFT: what the camera sees, what the wall shows, start/stop -->
+    <div class="cam-views">
+      <div class="sh">MIRROR
+        <span class="sh-note">settings apply instantly, including while the mirror is running</span>
+      </div>
+
+      <div class="btn-row" style="margin:0 0 0.9rem; align-items:center">
+        <button class="btn btn-solid" onclick="mirrorStart()">▶ START MIRROR</button>
+        <button class="btn btn-outline" onclick="mirrorStop()">■ STOP</button>
+        <span class="run-state" id="run-state">—</span>
+      </div>
+
+      <div class="cam-view">
+        <div class="fl">CAMERA <span class="sh-note">highlighted box = what the panel sees</span></div>
+        <div class="cam-img-wrap">
+          <img id="cam-snapshot" alt="">
+          <div class="cam-img-msg" id="cam-snapshot-msg">Camera off</div>
+        </div>
+      </div>
+
+      <div class="cam-view">
+        <div class="fl" id="preview-label">PANEL</div>
+        <div class="canvas-wrap"><canvas id="cam-preview"></canvas></div>
+        <div class="cam-presence">
+          <span>MOTION</span>
+          <div class="cam-meter"><div class="cam-meter-fill" id="cam-meter"></div>
+            <div class="cam-meter-mark" id="cam-meter-mark"></div></div>
+          <span id="cam-presence-val">—</span>
+        </div>
+      </div>
+      <div class="cam-status" id="cam-status">—</div>
+    </div>
+
+    <!-- RIGHT: settings -->
+    <div class="cam-settings">
+      <div class="sh-sm">PANEL</div>
+      <div class="ff">
+        <label class="fl">SERIAL PORT</label>
+        <div class="port-row">
+          <select id="port-select" class="fi"></select>
+          <button class="icon-btn" onclick="scanPorts()" title="Rescan ports">↻</button>
+          <button class="btn btn-outline btn-sm" onclick="connectPanel()">CONNECT</button>
+        </div>
+        <div class="panel-err" id="panel-err"></div>
+      </div>
+
+      <div class="sh-sm">CAMERA</div>
+      <div class="ff">
+        <label class="fl">DEVICE</label>
+        <div class="port-row">
+          <select id="cam-device" class="fi"></select>
+          <button class="icon-btn" onclick="camScan()" title="Scan for cameras">↻</button>
+        </div>
+      </div>
+      <div class="cam-dev-info" id="cam-dev-info"></div>
+
+      <div id="cam-form"></div>
+
+      <div class="btn-row">
+        <button class="btn btn-outline btn-sm" onclick="camReset()">RESET TO DEFAULTS</button>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer class="statusbar">
+  <span id="sb-panel">PANEL: —</span>
+  <span>|</span>
+  <span id="sb-mirror">MIRROR: —</span>
+  <span class="sb-right" id="sb-version"></span>
+</footer>
+
+<div id="toasts"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
