@@ -37,6 +37,7 @@ class Camera:
         self._gen       = 0
         self._running   = False
         self._frame     = None
+        self._pair      = None        # (grey, colour) of the newest frame
         self._last_use  = 0.0
         self._failed_at = 0.0
         self._failed_key = None
@@ -66,6 +67,12 @@ class Camera:
         while self._frame is None and self._running and time.time() < end:
             time.sleep(0.02)
         return self._frame
+
+    def color_for(self, grey):
+        """The colour (BGR) version of a frame read() returned, or None if a
+        newer frame has replaced it. People mode is more accurate in colour."""
+        pair = self._pair
+        return pair[1] if pair is not None and pair[0] is grey else None
 
     @property
     def running(self):
@@ -115,6 +122,7 @@ class Camera:
                     continue
                 misses = 0
                 frame = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY) if img.ndim == 3 else img
+                self._pair = (frame, img if img.ndim == 3 else None)
                 self._frame = frame
                 self.shape = frame.shape
                 self.error = None
@@ -128,6 +136,7 @@ class Camera:
                 if self._gen == gen:
                     self._running = False
                     self._frame = None
+                    self._pair = None
                     self.fps = 0.0
             log.info(f"Camera {device} released")
 

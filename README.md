@@ -1,7 +1,7 @@
 # FlipDot Mirror
 
 Turns the AlfaZeta flip dot wall into a live camera mirror. Visitors walk up
-and see their silhouette (or a dithered photo, posterised image or outlines)
+and see their outline (or a dithered photo, posterised image or outlines)
 flip into place. When nobody has moved for a while, an attract animation
 plays, and the mirror snaps back as soon as someone steps in.
 
@@ -24,6 +24,25 @@ Then open `http://<mac-name>.local:8081`.
 
 The first time it runs, macOS asks for **Camera** access on the Mac's own
 screen. Click Allow.
+
+## People vs Silhouette
+
+Two modes show just the visitors and blank out the room:
+
+- **People** (person detection): a small neural network, Google's MediaPipe
+  Selfie Segmentation model, finds the people in every frame. They stay on
+  the wall when they stand still, nothing else in the room shows up, and the
+  outline is smooth. Tune it with **Person Outline** (lower catches hair and
+  loose clothes, higher tightens) and **Outline Steadiness** (stops
+  shimmering, at the cost of lagging fast movement).
+- **Silhouette** (motion): shows whatever is *moving*. Cheap and simple, but
+  a visitor who stands still fades away within a few seconds, and moving
+  shadows or lighting changes show up too.
+
+People mode runs on the Mac itself (no internet), in a few milliseconds per
+frame. The model file ships in `models/`; the runner is the `ai-edge-litert`
+package. If either is missing, the page says so and the wall falls back to
+Silhouette rather than going dark.
 
 ## One program drives the wall at a time
 
@@ -64,6 +83,7 @@ app.py              Web server (Flask) and startup. Port 8081.
 backend/
   settings.py       Every setting: default, web form layout, live values
   camera.py         Webcam capture thread and camera discovery
+  people.py         Person detection for People mode (runs models/*.tflite)
   mirror.py         Camera frame -> dots (MirrorProcessor), the endless show
                     with idle fallback (MirrorShow), and the Runner, which is
                     the only code that writes to the panel
@@ -71,6 +91,7 @@ backend/
   display.py        Serial link to the panel, with auto-reconnect and port lock
   config.py         Reads and writes ~/.flipdot-mirror/
 frontend/           The web page: index.html, js/app.js, css/style.css
+models/             The person model, with its source and licence
 ```
 
 What happens on each frame (about 10 per second):
@@ -78,10 +99,12 @@ What happens on each frame (about 10 per second):
 1. **camera.py** keeps only the newest camera frame, so a slow panel never
    falls behind a 30 fps camera.
 2. **MirrorProcessor** crops the frame to the panel's 2:1 shape, applies
-   zoom/pan and mirroring, then works out what is moving with OpenCV's
-   background subtractor. In Silhouette mode only the moving parts light up.
-3. **MirrorShow** checks how much of the frame is moving. Below the Presence
-   Threshold for `Idle After` seconds, it switches to the idle animation.
+   zoom/pan and mirroring. In People mode it asks the person model which
+   dots are a person. In the other modes it works out what is moving with
+   OpenCV's background subtractor (Silhouette lights only the moving parts).
+3. **MirrorShow** checks how much of the frame is a person (People) or is
+   moving (other modes). Below the Presence Threshold for `Idle After`
+   seconds, it switches to the idle animation.
 4. **Runner** sends the frame to the panel. It never sends faster than the
    serial link can carry (57600 baud ÷ 18 modules ≈ 10 fps) and skips
    frames that haven't changed, so an empty room doesn't keep the wire busy.

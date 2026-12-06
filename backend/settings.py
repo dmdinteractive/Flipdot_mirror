@@ -33,6 +33,8 @@ DEFAULTS = {
     "sensitivity": 0.5,
     "presence":    1.0,
     "trails":      0.0,
+    "person_cut":    0.5,
+    "person_steady": 0.4,
     "idle":        "plasma",
     "idle_after":  15,
     "delay":       0.1,
@@ -69,10 +71,19 @@ SCHEMA = [
            "How often the panel updates. The serial link tops out around 0.1 s."),
     ]},
     {"section": "Look", "params": [
-        _s("mode", "Mode", [["silhouette", "Silhouette (people only)"],
+        _s("mode", "Mode", [["people", "People (person detection)"],
+                            ["silhouette", "Silhouette (motion)"],
                             ["dither", "Photo (dithered)"], ["threshold", "Posterised"],
                             ["edges", "Outlines"]],
-           "Silhouette hides the empty room and shows only what moves."),
+           "People finds the people in the picture, moving or not, with a "
+           "smooth outline. Silhouette shows whatever moves, so still people "
+           "fade away."),
+        _r("person_cut", "Person Outline", 0.2, 0.8, 0.05,
+           "People mode: lower grows the outline (catches hair and loose "
+           "clothes), higher tightens it."),
+        _r("person_steady", "Outline Steadiness", 0, 0.9, 0.05,
+           "People mode: higher stops the outline shimmering, but it trails "
+           "behind fast movement."),
         _s("flip", "Mirror Image", [["on", "On — like a mirror"], ["off", "Off — like a camera"]]),
         _s("invert", "Invert", [["off", "Off"], ["on", "On"]]),
         _r("brightness", "Brightness", -0.5, 0.5, 0.05, "Photo and Posterised modes."),
@@ -90,7 +101,8 @@ SCHEMA = [
         _r("sensitivity", "Motion Sensitivity", 0.0, 1.0, 0.05,
            "Higher picks up subtler movement; lower ignores flicker and noise."),
         _r("presence", "Presence Threshold (%)", 0.2, 10.0, 0.2,
-           "How much of the frame must be moving to count as someone there."),
+           "How much of the frame must be moving (in People mode: covered by "
+           "a person) to count as someone there."),
         _s("idle", "When Nobody's There", IDLE_OPTIONS),
         _r("idle_after", "Idle After (s)", 3, 120, 1),
     ]},

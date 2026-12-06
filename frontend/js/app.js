@@ -288,7 +288,7 @@ function camSnapLoop(tok) {
 }
 
 const STATE_TEXT = {
-  mirror: "mirroring", idle: "idle animation (nobody moving)",
+  mirror: "mirroring", idle: "idle animation (nobody there)",
   "no camera": "NO CAMERA on the wall", starting: "starting", preview: "preview only",
 };
 
@@ -312,8 +312,11 @@ function camShowStatus(d) {
   const cam = st.running
     ? `camera ${st.device} · ${st.frame ? st.frame.join("×") : "?"} · ${st.fps} fps`
     : (st.error ? `<span class="src-err">${esc(st.error)}</span>` : "camera starting…");
+  const peopleMode = CAM.settings.mode === "people";
+  const noModel = peopleMode && d.people && !d.people.ok
+    ? `<br><span class="src-err">People mode unavailable, showing Silhouette instead: ${esc(d.people.error)}</span>` : "";
   el.innerHTML = `<span class="src-ok">●</span> ${esc(STATE_TEXT[d.state] || d.state || "")}
-    &nbsp;·&nbsp; ${cam} · ${d.present ? "<b>someone there</b>" : "nobody moving"}`;
+    &nbsp;·&nbsp; ${cam} · ${d.present ? "<b>someone there</b>" : (peopleMode ? "nobody there" : "nobody moving")}${noModel}`;
 
   const fill = document.getElementById("cam-meter");
   const mark = document.getElementById("cam-meter-mark");
@@ -325,6 +328,7 @@ function camShowStatus(d) {
   fill.classList.toggle("on", !!d.present);
   mark.style.left = (thr / full * 100) + "%";
   val.textContent = Number(d.presence).toFixed(1) + "%";
+  document.getElementById("meter-label").textContent = peopleMode ? "PERSON" : "MOTION";
 }
 
 function startLoops() {

@@ -1,9 +1,9 @@
 """
 mirror.py — Camera frame -> panel dots, and the loop that drives the wall.
 
-    MirrorProcessor  one camera frame in, one panel frame out (silhouette,
-                     photo, posterised or outlines), plus the motion measure
-                     that decides whether anyone is there
+    MirrorProcessor  one camera frame in, one panel frame out (people,
+                     silhouette, photo, posterised or outlines), plus the
+                     measure that decides whether anyone is there
     MirrorShow       the endless stream of frames: the mirror while someone
                      is moving, an idle animation after `idle_after` seconds
                      of stillness, "NO CAMERA" if the camera is missing
@@ -20,6 +20,7 @@ import threading
 
 import numpy as np
 
+import people
 from camera   import CAMERA
 from idle     import IDLE, to_dots
 from settings import get_settings
@@ -87,11 +88,19 @@ class MirrorProcessor:
         self._mog_key = None
         self.heat = None
         self.lo, self.hi = 0.0, 255.0
-        self.presence = 0.0          # fraction of the panel that is moving
+        self.presence = 0.0          # fraction of the panel that is moving (or,
+                                     # in People mode, covered by a person)
         self._learned = 0            # frames the background model has seen
+        self.seg = None              # PersonSegmenter, made on first People frame
 
-    def process(self, g, w, h, s):
+    def process(self, g, w, h, s, color=None):
+        """g: grey camera frame. color: the same frame in colour (BGR), used
+        by People mode, which is more accurate in colour; grey works too."""
         import cv2
+
+        mode = s["mode"]
+        if mode == "people" and not people.available()[0]:
+            mode = "silhouette"          # no model: fall back, never go dark
 
         g = upright(g, s)
         pw, ph = w * 4, h * 4                    # work at 4x, then downsample
@@ -103,6 +112,42 @@ class MirrorProcessor:
         if s["flip"] == "on":
             img = img[:, ::-1].copy()
 
+        if mode == "people":
+            f = self._people(g if color is None else upright(color, s),
+                             x0, y0, cw, ch, w, h, s)
+        else:
+            f = self._motion_and_picture(img, mode, w, h, pw, ph, s)
+
+        if s["invert"] == "on":
+            f = 1 - f
+        trail = s["trails"]
+        if trail > 0 and self.heat is not None and self.heat.shape == f.shape:
+            self.heat = np.maximum(self.heat * trail, f)
+        else:
+            self.heat = f
+        solid = mode in ("people", "silhouette", "threshold") and trail == 0
+        return to_dots(self.heat, "solid" if solid else "dither")
+
+    def _people(self, frame, x0, y0, cw, ch, w, h, s):
+        """People mode: the person model's outline, at panel size."""
+        import cv2
+        crop = frame[y0:y0 + ch, x0:x0 + cw]
+        if s["flip"] == "on":
+            crop = crop[:, ::-1]
+        if self.seg is None:
+            self.seg = people.PersonSegmenter()
+        m = self.seg.mask(np.ascontiguousarray(crop), s["person_steady"])
+        # Average the model's 256x144 map down to one value per dot, then
+        # cut. Averaging first is what gives a clean, unjagged outline.
+        soft = cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA)
+        f = (soft >= s["person_cut"]).astype(np.float32)
+        self.presence = float(f.mean())
+        return f
+
+    def _motion_and_picture(self, img, mode, w, h, pw, ph, s):
+        """Every other mode: motion detection (for Silhouette and for
+        deciding whether anyone is there) plus the picture itself."""
+        import cv2
         var = 8 + (1 - s["sensitivity"]) * 56
         if self.mog is None or self._mog_key != (pw, ph, var):
             self.mog = cv2.createBackgroundSubtractorMOG2(history=300, varThreshold=var,
@@ -117,7 +162,6 @@ class MirrorProcessor:
         fg_small = cv2.resize(fg, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
         self.presence = float((fg_small > 0.4).mean())
 
-        mode = s["mode"]
         if mode == "silhouette":
             f = (fg_small > 0.4).astype(np.float32)
         elif mode == "edges":
@@ -136,16 +180,7 @@ class MirrorProcessor:
             f = (f - 0.5) * s["contrast"] + 0.5 + s["brightness"]
             if mode == "threshold":
                 f = (f >= s["threshold"]).astype(np.float32)
-
-        if s["invert"] == "on":
-            f = 1 - f
-        trail = s["trails"]
-        if trail > 0 and self.heat is not None and self.heat.shape == f.shape:
-            self.heat = np.maximum(self.heat * trail, f)
-        else:
-            self.heat = f
-        solid = mode in ("silhouette", "threshold") and trail == 0
-        return to_dots(self.heat, "solid" if solid else "dither")
+        return f
 
     def present(self, s):
         return self.presence * 100 >= s["presence"]
@@ -177,7 +212,7 @@ class MirrorShow:
                 yield message(w, h, "NO CAMERA"), max(delay, 1.0)
                 continue
 
-            dots = self.proc.process(g, w, h, s)
+            dots = self.proc.process(g, w, h, s, CAMERA.color_for(g))
             self.present = self.proc.present(s)
             quiet = 0.0 if self.present else quiet + delay
             idle = s["idle"]
@@ -324,5 +359,5 @@ def preview_frame(w, h):
     g = CAMERA.read(s["device"], s["resolution"])
     if g is None:
         return None, 0.0, False
-    dots = _preview_proc.process(g, w, h, s)
+    dots = _preview_proc.process(g, w, h, s, CAMERA.color_for(g))
     return dots, _preview_proc.presence, _preview_proc.present(s)

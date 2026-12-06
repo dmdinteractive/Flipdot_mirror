@@ -45,6 +45,7 @@ import config   as cfg_mod
 import settings as settings_mod
 import camera   as camera_mod
 import mirror   as mirror_mod
+import people   as people_mod
 from display import Display
 
 panel   = cfg_mod.load_panel()
@@ -87,6 +88,7 @@ def api_status():
         },
         "mirror": runner.status(),
         "camera": camera_mod.CAMERA.status(),
+        "people": _people_status(),
         "time":   datetime.now().isoformat(),
     })
 
@@ -96,6 +98,11 @@ def api_buffer():
     """What was last sent to the panel — drives the page's live monitor."""
     return jsonify({"bitmap": display.buffer.astype(int).tolist(),
                     "mirror": runner.status()})
+
+
+def _people_status():
+    ok, err = people_mod.available()
+    return {"ok": ok, "error": err}
 
 
 # ── Mirror transport ──────────────────────────────────────────────
@@ -154,7 +161,7 @@ def api_camera_preview():
         return jsonify({"success": True, "live": True,
                         "bitmap": display.buffer.astype(int).tolist(),
                         "presence": m["presence"], "present": m["present"],
-                        "state": m["state"], "status": st})
+                        "state": m["state"], "status": st, "people": _people_status()})
     dots, presence, present = mirror_mod.preview_frame(display.W, display.H)
     st = camera_mod.CAMERA.status()
     if dots is None:
@@ -162,7 +169,7 @@ def api_camera_preview():
                         "error": st.get("error") or "No camera frame"})
     return jsonify({"success": True, "live": False, "bitmap": dots.astype(int).tolist(),
                     "presence": round(presence * 100, 1), "present": present,
-                    "state": "preview", "status": st})
+                    "state": "preview", "status": st, "people": _people_status()})
 
 
 # ── Panel connection ──────────────────────────────────────────────
@@ -193,6 +200,8 @@ if __name__ == "__main__":
 
     display.start()
     time.sleep(1.5)            # let the first connect attempt land
+
+    people_mod.available()     # load the person model now and log the result
 
     if settings_mod.get_settings().get("autostart") == "on":
         runner.start()
