@@ -55,6 +55,19 @@ def message(w, h, text, size=10):
 
 # ── Processing ────────────────────────────────────────────────────
 
+# Camera Orientation setting -> quarter turns for np.rot90 (which turns
+# counter-clockwise, so a clockwise turn is negative).
+_TURNS = {"90": -1, "180": 2, "270": 1}
+
+
+def upright(g, s):
+    """Turn the raw camera frame upright for however the camera is mounted.
+    Done before everything else, so crop, zoom, pan and mirroring all work
+    on the upright picture and behave the same whichever way it hangs."""
+    k = _TURNS.get(str(s.get("rotate", "0")))
+    return np.ascontiguousarray(np.rot90(g, k)) if k else g
+
+
 def crop_box(W, H, tw, th, zoom=1.0, pan_x=0.0, pan_y=0.0):
     """The region of a WxH camera frame that maps onto a tw x th panel."""
     target = tw / th
@@ -80,6 +93,7 @@ class MirrorProcessor:
     def process(self, g, w, h, s):
         import cv2
 
+        g = upright(g, s)
         pw, ph = w * 4, h * 4                    # work at 4x, then downsample
         # Pan is authored in the mirrored view the user sees, so flip it back.
         pan_x = -s["pan_x"] if s["flip"] == "on" else s["pan_x"]
@@ -282,6 +296,7 @@ def snapshot_jpeg(w, h, max_w=480):
     g = CAMERA.read(s["device"], s["resolution"])
     if g is None:
         return None
+    g = upright(g, s)
     from_w, from_h = g.shape[1], g.shape[0]
     pan_x = -s["pan_x"] if s["flip"] == "on" else s["pan_x"]
     x0, y0, cw, ch = crop_box(from_w, from_h, w, h, s["zoom"], pan_x, s["pan_y"])

@@ -19,6 +19,7 @@ from idle import IDLE
 DEFAULTS = {
     "device":      0,
     "resolution":  "640x480",
+    "rotate":      "0",
     "mode":        "silhouette",
     "flip":        "on",
     "invert":      "off",
@@ -54,6 +55,12 @@ def _s(id_, label, options, help_=""):
 # its options come from a live scan rather than a fixed list.
 SCHEMA = [
     {"section": "Capture", "params": [
+        _s("rotate", "Camera Orientation",
+           [["0", "Normal"], ["180", "Upside down — turn picture 180°"],
+            ["90", "Turned — rotate picture 90° clockwise"],
+            ["270", "Turned — rotate picture 90° counter-clockwise"]],
+           "Matches how the camera is mounted. Set this first: zoom, pan and "
+           "mirroring all apply to the picture after it is turned upright."),
         _s("resolution", "Capture Resolution",
            [["640x480", "640×480 (fast)"], ["1280x720", "1280×720 (wide)"],
             ["1920x1080", "1920×1080"]],

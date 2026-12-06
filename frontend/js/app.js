@@ -149,6 +149,7 @@ function camRenderForm() {
       const out = document.getElementById("camv-" + p.id);
       if (out) out.textContent = v;
       camSet({[p.id]: v});
+      if (p.id === "rotate") showUpsideDown();
     });
   }));
 }
@@ -182,12 +183,32 @@ function camSet(changes) {
   }, 150);
 }
 
+// The one-click answer to a camera hung upside down. It is the same setting
+// as "Camera Orientation" in the form, so the two always agree.
+function toggleUpsideDown() {
+  const next = String(CAM.settings.rotate) === "180" ? "0" : "180";
+  camSet({rotate: next});
+  camRenderForm();
+  showUpsideDown();
+  toast(next === "180" ? "Camera picture turned upside down" : "Camera picture back to normal", "ok");
+}
+
+function showUpsideDown() {
+  const b = document.getElementById("btn-upside");
+  if (!b) return;
+  const on = String(CAM.settings.rotate) === "180";
+  b.classList.toggle("btn-solid", on);
+  b.classList.toggle("btn-outline", !on);
+  b.textContent = on ? "↻ UPSIDE DOWN: ON" : "↻ UPSIDE DOWN";
+}
+
 async function camReset() {
   const r = await post("/api/settings/reset");
   if (r?.settings) {
     CAM.settings = r.settings;
     camRenderForm();
     camRenderDeviceInfo();
+    showUpsideDown();
     toast("Camera settings reset", "ok");
   }
 }
@@ -387,7 +408,7 @@ async function boot() {
   camPreview = new DotCanvas(document.getElementById("cam-preview"), {dot: 4, gap: 1});
   camPreview.blank();
   const d = await get("/api/settings");
-  if (d) { CAM = d; camRenderForm(); }
+  if (d) { CAM = d; camRenderForm(); showUpsideDown(); }
   camScan();
   scanPorts();
   pollStatus();

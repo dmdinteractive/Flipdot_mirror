@@ -37,7 +37,9 @@
       </div>
 
       <div class="cam-view">
-        <div class="fl">CAMERA <span class="sh-note">highlighted box = what the panel sees</span></div>
+        <div class="fl cam-head">CAMERA <span class="sh-note">highlighted box = what the panel sees</span>
+          <button class="btn btn-outline btn-sm" id="btn-upside" onclick="toggleUpsideDown()"
+                  title="Turn the camera picture 180° (camera mounted upside down)">↻ UPSIDE DOWN</button></div>
         <div class="cam-img-wrap">
           <img id="cam-snapshot" alt="">
           <div class="cam-img-msg" id="cam-snapshot-msg">Camera off</div>

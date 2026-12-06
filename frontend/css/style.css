@@ -279,3 +279,5 @@ input[type=range]::-webkit-slider-thumb {
              color: var(--bg); font-family: var(--f-mono); font-size: 0.55rem; letter-spacing: 0.1em; }
 .statusbar .sb-right { margin-left: auto; }
 @keyframes tin { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; } }
+.cam-head { display: flex; align-items: center; gap: 0.6rem; }
+.cam-head .btn { margin-left: auto; }
