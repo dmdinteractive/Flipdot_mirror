@@ -4,4 +4,5 @@ Pillow==10.4.0
 flippydot>=0.1.1
 numpy>=1.24.0
 opencv-python-headless>=4.10
-ai-edge-litert>=2.0
+# People mode. Needs Python 3.10+: the Python 3.9 build is broken on Apple Silicon.
+ai-edge-litert>=2.1; python_version >= "3.10"

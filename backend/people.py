@@ -37,14 +37,21 @@ _status_lock = threading.Lock()
 
 
 def _make_interpreter():
+    import sys
+    if sys.version_info < (3, 10):
+        # LiteRT's last build for Python 3.9 (2.0.3) ships without one of its
+        # own libraries on Apple Silicon, so it installs but can never load.
+        raise RuntimeError(
+            f"People mode needs Python 3.10 or newer; this mirror runs on "
+            f"Python {sys.version.split()[0]}. See README: 'Upgrading Python'.")
     try:
         from ai_edge_litert.interpreter import Interpreter
-    except ImportError:
-        try:
-            from tflite_runtime.interpreter import Interpreter   # older name
-        except ImportError:
-            raise RuntimeError("LiteRT is not installed — run: "
-                               ".venv/bin/pip install -r requirements.txt")
+    except ModuleNotFoundError:
+        raise RuntimeError("LiteRT is not installed — run: "
+                           ".venv/bin/pip install -r requirements.txt")
+    except ImportError as e:
+        # Installed but broken: say exactly why, not just "not installed".
+        raise RuntimeError(f"LiteRT is installed but won't load: {str(e).splitlines()[0][:300]}")
     if not os.path.isfile(MODEL):
         raise RuntimeError(f"Person model missing: {MODEL}")
     it = Interpreter(model_path=MODEL, num_threads=2)

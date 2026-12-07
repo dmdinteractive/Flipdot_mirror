@@ -24,8 +24,29 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "  FLIPDOT MIRROR — INSTALLATION"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-echo "[ 1/4 ] Creating virtual environment..."
-[ ! -d "$VENV" ] && python3 -m venv "$VENV" && echo "        Created" || echo "        Already exists"
+# People mode needs Python 3.10+. macOS's built-in python3 is 3.9, so look
+# for a newer one first (python.org installer, Homebrew), newest first.
+PY=""
+for cand in python3.14 python3.13 python3.12 python3.11 python3.10; do
+  for dir in /usr/local/bin /opt/homebrew/bin "/Library/Frameworks/Python.framework/Versions/${cand#python}/bin"; do
+    if [ -x "$dir/$cand" ]; then PY="$dir/$cand"; break 2; fi
+  done
+  if command -v "$cand" >/dev/null 2>&1; then PY="$(command -v "$cand")"; break; fi
+done
+if [ -z "$PY" ]; then
+  PY="$(command -v python3)"
+  echo "  ! Only $("$PY" --version 2>&1) found. The mirror will run, but People mode"
+  echo "    needs Python 3.10+. Install the latest Python from python.org, then"
+  echo "    run ./install.sh again."
+fi
+
+echo "[ 1/4 ] Creating virtual environment with $("$PY" --version 2>&1)..."
+if [ -d "$VENV" ] && ! "$VENV/bin/python3" -c 'import sys; sys.exit(sys.version_info < (3, 10))' 2>/dev/null \
+   && "$PY" -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then
+  echo "        Existing environment is older than $("$PY" --version 2>&1) — rebuilding"
+  rm -rf "$VENV"
+fi
+[ ! -d "$VENV" ] && "$PY" -m venv "$VENV" && echo "        Created" || echo "        Already exists"
 
 echo "[ 2/4 ] Installing dependencies (OpenCV takes a minute)..."
 "$VENV/bin/pip" install --quiet --upgrade pip

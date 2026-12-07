@@ -44,6 +44,27 @@ frame. The model file ships in `models/`; the runner is the `ai-edge-litert`
 package. If either is missing, the page says so and the wall falls back to
 Silhouette rather than going dark.
 
+### Upgrading Python
+
+People mode needs Python 3.10 or newer. macOS's built-in `python3` is 3.9,
+and LiteRT's Python 3.9 build is broken on Apple Silicon. It installs, but
+can't load, because it is missing one of its own library files. If the page
+says People mode needs a newer Python:
+
+1. Install the latest Python 3.13 from python.org/downloads/macos (the
+   "macOS 64-bit universal2 installer").
+2. In this folder, rebuild the environment:
+
+   ```bash
+   rm -rf .venv
+   /usr/local/bin/python3.13 -m venv .venv
+   .venv/bin/pip install --upgrade pip
+   .venv/bin/pip install -r requirements.txt
+   ```
+
+`install.sh` now picks the newest Python it can find automatically, and
+rebuilds an older environment when a newer Python is available.
+
 ## One program drives the wall at a time
 
 The mirror and the console both talk to the panel over the same USB-RS485
